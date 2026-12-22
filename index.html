@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Knowledge Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+<!-- SVG filter bank: the smoke's torn edges live here -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="smoke-distort" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence id="smoke-turb" type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="4" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="160" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="ambient" aria-hidden="true">
+  <div class="drift drift-a"></div>
+  <div class="drift drift-b"></div>
+</div>
+
+<!-- ================= 1. THE FRAME (never reloads) ================= -->
+<header class="frame">
+  <div class="frame-sigil">
+    <svg class="sigil-ring" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#2e2820" stroke-width="1.5"/>
+      <circle cx="32" cy="32" r="21" fill="none" stroke="#b85c22" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <circle cx="32" cy="32" r="7" fill="none" stroke="#ece5d8" stroke-width="1.5"/>
+      <circle cx="32" cy="3" r="2.4" fill="#e07b39"/>
+    </svg>
+    <div>
+      <h1>The Portal</h1>
+      <p>Michael&rsquo;s Knowledge</p>
+    </div>
+  </div>
+
+  <nav class="gates" aria-label="Portal sections">
+    <button class="gate" data-nav="portal" aria-current="page">
+      <span class="dial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg></span>
+      <span><span class="gate-label">Threshold</span><span class="gate-sub">The entrance hall</span></span>
+    </button>
+    <button class="gate" data-nav="it">
+      <span class="dial"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+      <span><span class="gate-label">Information Technology</span><span class="gate-sub">Systems, data &amp; AI</span></span>
+    </button>
+    <button class="gate" data-nav="philosophy">
+      <span class="dial"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="1.8"/><circle cx="6.5" cy="10" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><circle cx="12" cy="16.5" r="1.8"/><circle cx="12" cy="21" r="1.4"/><path d="M12 5.8v8.9M10.8 5.2 7.7 8.4M13.2 5.2l3.1 3.2M8.3 10h7.4M7.4 11.6l3.4 3.3M16.6 11.6l-3.4 3.3M12 18.3v1.3"/></svg></span>
+      <span><span class="gate-label">Philosophy</span><span class="gate-sub">The Western esoteric tradition</span></span>
+    </button>
+    <button class="gate" data-nav="magic">
+      <span class="dial"><svg viewBox="0 0 24 24"><path d="M12 2.5 15 9l-3 12.5L9 9z"/><path d="M9 9h6M12 2.5V21.5"/></svg></span>
+      <span><span class="gate-label">Magic</span><span class="gate-sub">Magic: The Gathering</span></span>
+    </button>
+  </nav>
+
+  <div class="frame-foot">
+    <div class="history-controls">
+      <button class="hbtn" id="btn-back" type="button" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg><span>Back</span>
+      </button>
+      <button class="hbtn" id="btn-fwd" type="button" aria-label="Forward">
+        <span>Forward</span><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg>
+      </button>
+    </div>
+    <p class="frame-note">This rail is the frame — it never reloads. Only the stage changes, and your browser&rsquo;s own Back and Forward work as expected.</p>
+  </div>
+</header>
+
+<!-- ================= 2. THE STAGE ================= -->
+<main class="stage" id="stage">
+
+  <!-- THRESHOLD -->
+  <section class="view active" id="view-portal" data-title="The Portal — Threshold" aria-labelledby="h-portal">
+    <p class="view-eyebrow">The Entrance Hall</p>
+    <h2 id="h-portal" tabindex="-1">Three gates.<br />One body of knowledge.</h2>
+    <p class="lede">This is the skeleton of a personal portal — a graphical interface to everything I&rsquo;ve learned, built the way I&rsquo;ve always believed a web interface should feel: tactile, visual, and stepped through rather than scrolled past.</p>
+    <p>Choose a gate. The frame around you won&rsquo;t move; black smoke will cross the stage, and the next room will be standing there when it clears.</p>
+
+    <div class="gate-grid">
+      <button class="big-gate" data-nav="it">
+        <span class="emblem"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+        <span class="bg-title">Information Technology</span>
+        <span class="bg-sub">Seven years at Amazon, from Tier&nbsp;1 to trainer to IT support — plus data analytics, AI certifications in progress, and a hand-coder&rsquo;s web craft.</span>
+        <span class="bg-enter">Enter &rarr;</span>
+      </button>
+      <button class="big-gate" data-nav="philosophy">
+        <span class="emblem"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="1.8"/><circle cx="6.5" cy="10" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><circle cx="12" cy="16.5" r="1.8"/><circle cx="12" cy="21" r="1.4"/><path d="M12 5.8v8.9M10.8 5.2 7.7 8.4M13.2 5.2l3.1 3.2M8.3 10h7.4M7.4 11.6l3.4 3.3M16.6 11.6l-3.4 3.3M12 18.3v1.3"/></svg></span>
+        <span class="bg-title">Philosophy</span>
+        <span class="bg-sub">The broader house for twenty years of Western esoteric study — Hermeticism, the Tree of Life, non-duality, myth, and the long history of reason.</span>
+        <span class="bg-enter">Enter &rarr;</span>
+      </button>
+      <button class="big-gate" data-nav="magic">
+        <span class="emblem"><svg viewBox="0 0 24 24"><path d="M12 2.5 15 9l-3 12.5L9 9z"/><path d="M9 9h6M12 2.5V21.5"/></svg></span>
+        <span class="bg-title">Magic</span>
+        <span class="bg-sub">Magic: The Gathering — the card game. Strategy, deckcraft, and a mythology as deep as any pantheon.</span>
+        <span class="bg-enter">Enter &rarr;</span>
+      </button>
+    </div>
+
+    <hr class="rule" />
+    <h3>The starter stack</h3>
+    <p>Deliberately small — the same hand-coding discipline as Notepad and saved templates, with modern tools covering the art and the data. Code lives on GitHub; working notes live in Google Workspace.</p>
+    <ul class="stack">
+      <li><strong>HTML · CSS · JavaScript</strong>Hand-coded, no framework, no WYSIWYG bloat. The core trio, as always.</li>
+      <li><strong>SVG filters</strong>feTurbulence + displacement map — the smoke is drawn by the browser, not filmed.</li>
+      <li><strong>History API</strong>pushState &amp; popstate replace old framesets: one page, working Back / Forward / bookmarks.</li>
+      <li><strong>VS Code</strong>Notepad&rsquo;s heir — same clean control, with a live preview while you shape the page.</li>
+      <li><strong>Git + GitHub Pages</strong>Every change versioned; the site publishes free straight from the repo.</li>
+      <li><strong>AI image tools</strong>DALL·E, Midjourney, NVIDIA — the artwork bench for emblems, textures, and gate art.</li>
+    </ul>
+    <p class="colophon">Skeleton v0.1 — the bones are load-bearing: frame, stage, smoke, and history all work. Rooms get furnished one entry at a time.</p>
+  </section>
+
+  <!-- INFORMATION TECHNOLOGY -->
+  <section class="view" id="view-it" data-title="Information Technology — The Portal" aria-labelledby="h-it" hidden>
+    <p class="view-eyebrow">Gate One</p>
+    <h2 id="h-it" tabindex="-1">Information Technology</h2>
+    <p class="lede">The professional wing: support work, systems thinking, and the data-and-AI studies currently underway.</p>
+    <p>About seven years at Amazon in the KCVG area — Tier&nbsp;1 associate working ambassador and problem-solve, two and a half years as a trainer, and now IT support associate. The background underneath it: IT, SQL, Linux, Excel, and an AAS in IT (Software Applications &amp; Programming) from ITT Technical Institute.</p>
+
+    <div class="nodes">
+      <article class="node">
+        <h4>Systems &amp; Support</h4>
+        <p>Field notes from the IT support desk — troubleshooting patterns, the tools that earn their keep, and what problem-solve taught me about systems under pressure.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+      <article class="node">
+        <h4>Data Analytics</h4>
+        <p>The Google Data Analytics certificate changed how I see everything: data as a foundational unit of information, the way an atom is to the periodic table.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+      <article class="node">
+        <h4>AI Certifications</h4>
+        <p>In progress, target end of 2026: the Google AI Professional Certificate and AWS AI Foundations — plus WGU&rsquo;s D685, Practical Applications of Prompt Engineering.</p>
+        <span class="tag">In progress</span>
+      </article>
+      <article class="node">
+        <h4>Web Craft &amp; WGU</h4>
+        <p>Ten years of hand-coded HTML, CSS, and JavaScript, now being rebuilt with AI covering the art and data gaps. Bachelor&rsquo;s in IT at WGU — about 49% complete, eight certifications lined up inside the degree.</p>
+        <span class="tag">This portal lives here</span>
+      </article>
+    </div>
+    <p class="colophon">Each node above is a doorway stub — a future index of notes, write-ups, and project pages hangs off it.</p>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <section class="view" id="view-philosophy" data-title="Philosophy — The Portal" aria-labelledby="h-philosophy" hidden>
+    <p class="view-eyebrow">Gate Two · The Western Esoteric Tradition</p>
+    <h2 id="h-philosophy" tabindex="-1">Philosophy</h2>
+    <p class="lede">The broad name won out — because this room holds more than Hermeticism alone: close to twenty years in the Western esoteric tradition, and the philosophy it grew out of.</p>
+    <p>The working lens is non-dualist and subjective-idealist: the Tree of Life and the Hermetic principles run in the background of how I harmonize reality — held openly, and revised whenever I hit a dead end.</p>
+
+    <div class="nodes">
+      <article class="node">
+        <h4>Hermeticism</h4>
+        <p>The Hermetic principles and the current that runs from them through the Western esoteric tradition — the original candidate for this room&rsquo;s name, now its foundation stone.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+      <article class="node">
+        <h4>The Tree of Life</h4>
+        <p>The map I keep returning to — structure, correspondence, and a way of holding the whole of experience in one diagram.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+      <article class="node">
+        <h4>Non-Duality</h4>
+        <p>Alan Watts above all — his metaphors reshaped how I perceive reality, and they still frame the questions.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+      <article class="node">
+        <h4>Myth &amp; Reason</h4>
+        <p>Joseph Campbell on mythology as a reading of story and personality; and the long road of logic — Aristotle, Descartes, Russell, and the O&rsquo;Connor–Foley conversation on the foundations of reason.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+    </div>
+    <p class="colophon">Comics belong in this room&rsquo;s margins too — modern mythology, with DC&rsquo;s Endless as a model of the whole universe. That thread may get its own branch.</p>
+  </section>
+
+  <!-- MAGIC: THE GATHERING -->
+  <section class="view" id="view-magic" data-title="Magic: The Gathering — The Portal" aria-labelledby="h-magic" hidden>
+    <p class="view-eyebrow">Gate Three · The Card Game</p>
+    <h2 id="h-magic" tabindex="-1">Magic: The Gathering</h2>
+    <p class="lede">Not occult magic — the card game. A strategy engine wrapped in thirty years of mythology, and the third pillar of the portal.</p>
+    <p>Start with the game&rsquo;s own philosophy, built into its five colors. Press a pip:</p>
+
+    <div class="pips" role="group" aria-label="The five colors of Magic">
+      <button class="pip pip-w" data-color="w" aria-pressed="false" aria-label="White">W</button>
+      <button class="pip pip-u" data-color="u" aria-pressed="false" aria-label="Blue">U</button>
+      <button class="pip pip-b" data-color="b" aria-pressed="false" aria-label="Black">B</button>
+      <button class="pip pip-r" data-color="r" aria-pressed="false" aria-label="Red">R</button>
+      <button class="pip pip-g" data-color="g" aria-pressed="false" aria-label="Green">G</button>
+    </div>
+    <div class="pip-readout" id="pip-readout" aria-live="polite">
+      <h4>The color wheel</h4>
+      <p>Five colors, five worldviews, each allied with two and opposed to two. It&rsquo;s the cleanest personality system ever printed on cardboard — pick one.</p>
+    </div>
+
+    <div class="nodes">
+      <article class="node">
+        <h4>Strategy &amp; Deckcraft</h4>
+        <p>Archetypes, mana curves, and the decisions that win games before the first card is drawn.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+      <article class="node">
+        <h4>Mythology &amp; Lore</h4>
+        <p>Planes, planeswalkers, and a multiverse of stories — mythology in the Campbell sense, dealt sixty cards at a time.</p>
+        <span class="tag">Branch — to grow</span>
+      </article>
+    </div>
+    <p class="colophon">Deck lists, format notes, and favorite cards will hang off these branches as the room gets furnished.</p>
+  </section>
+</main>
+
+<!-- ================= 3. THE SMOKE ================= -->
+<div class="smoke" id="smoke" aria-hidden="true">
+  <div class="veil"></div>
+  <div class="wisp wisp-1"></div>
+  <div class="wisp wisp-2"></div>
+  <div class="wisp wisp-3"></div>
+</div>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

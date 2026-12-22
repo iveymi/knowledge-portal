@@ -1,0 +1,269 @@
+/* ============================================================
+     KNOWLEDGE PORTAL — SKELETON v0.1
+     Hand-coded: HTML · CSS · JavaScript · SVG. No framework.
+     Structure:
+       1. THE FRAME  — persistent navigation rail. Never reloads,
+                       never moves. (The modern "invisible frame".)
+       2. THE STAGE  — only this region swaps content.
+       3. THE SMOKE  — SVG turbulence overlay that engulfs the
+                       stage between views, then clears.
+       4. HISTORY    — History API pushState/popstate, so Back,
+                       Forward, and bookmarks behave normally.
+     ============================================================ */
+
+  :root{
+    --ink:        #060505;   /* deepest black — the shadow itself */
+    --coal:       #0e0c0a;   /* stage background */
+    --panel:      #161310;   /* raised surface */
+    --panel-2:    #1e1a15;
+    --line:       #2e2820;   /* hairline borders */
+    --bone:       #ece5d8;   /* primary text */
+    --bone-dim:   #b3a893;   /* secondary text */
+    --bone-faint: #7d7462;   /* tertiary text */
+    --ember:      #e07b39;   /* the one warm accent — flame orange */
+    --ember-soft: #b85c22;
+    --rail-w:     232px;
+    --ease-heavy: cubic-bezier(.6,.02,.2,1);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--bone);
+    font-family:"Spectral", Georgia, "Times New Roman", serif;
+    font-size:17px;
+    line-height:1.55;
+    overflow-x:hidden;
+  }
+  button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; min-height:2.75rem; }
+  :focus-visible{ outline:2px solid var(--ember); outline-offset:3px; border-radius:4px; }
+
+  /* ---------- ambient shadow behind everything ---------- */
+  .ambient{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 70% -10%, #1a1510 0%, transparent 55%),
+      radial-gradient(100% 80% at 10% 110%, #14100c 0%, transparent 50%),
+      var(--coal);
+  }
+  .ambient .drift{
+    position:absolute; width:70vmax; height:44vmax; border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 65%);
+    filter:blur(30px);
+  }
+  .drift-a{ top:-18vmax; left:-14vmax; animation:driftA 46s ease-in-out infinite alternate; }
+  .drift-b{ bottom:-22vmax; right:-16vmax; animation:driftB 58s ease-in-out infinite alternate; }
+  @keyframes driftA{ from{ transform:translate(0,0) rotate(0deg);} to{ transform:translate(9vmax,5vmax) rotate(8deg);} }
+  @keyframes driftB{ from{ transform:translate(0,0) rotate(0deg);} to{ transform:translate(-8vmax,-6vmax) rotate(-7deg);} }
+
+  /* ============================================================
+     1. THE FRAME — persistent rail
+     ============================================================ */
+  .frame{
+    position:fixed; z-index:20; left:0; top:0; bottom:0; width:var(--rail-w);
+    display:flex; flex-direction:column; align-items:stretch;
+    padding:26px 20px 20px;
+    background:linear-gradient(180deg, rgba(10,8,6,.92), rgba(6,5,5,.96));
+    border-right:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .frame-sigil{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-bottom:20px; border-bottom:1px solid var(--line); }
+  .sigil-ring{ width:64px; height:64px; }
+  .frame-sigil h1{
+    font-family:"Marcellus", serif; font-weight:400; font-size:1.06rem;
+    letter-spacing:.22em; text-transform:uppercase; margin:12px 0 2px; color:var(--bone);
+  }
+  .frame-sigil p{ margin:0; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-faint); }
+
+  /* Tactile gate controls — dials, not text links */
+  .gates{ display:flex; flex-direction:column; gap:10px; padding:20px 0; }
+  .gate{
+    display:flex; align-items:center; gap:13px; text-align:left;
+    padding:9px 12px 9px 9px; border:1px solid transparent; border-radius:10px;
+    transition:border-color .25s, background .25s;
+    min-height:3.4rem;
+  }
+  .gate:hover{ background:var(--panel); }
+  .gate .dial{
+    flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+    border:1px solid var(--line); background:radial-gradient(circle at 35% 30%, var(--panel-2), var(--ink) 78%);
+    display:grid; place-items:center; position:relative;
+    transition:transform .5s var(--ease-heavy), border-color .25s, box-shadow .25s;
+  }
+  .gate .dial svg{ width:24px; height:24px; stroke:var(--bone-dim); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; transition:stroke .25s; }
+  .gate .dial::after{ /* index tick on the dial's rim */
+    content:""; position:absolute; top:3px; left:50%; width:3px; height:3px; margin-left:-1.5px;
+    border-radius:50%; background:var(--bone-faint); transition:background .25s;
+  }
+  .gate:hover .dial{ transform:rotate(24deg); }
+  .gate .gate-label{ display:block; font-family:"Marcellus", serif; font-size:.98rem; letter-spacing:.06em; line-height:1.2; }
+  .gate .gate-sub{ display:block; font-size:.76rem; color:var(--bone-faint); letter-spacing:.04em; margin-top:2px; }
+  .gate[aria-current="page"]{ background:var(--panel); border-color:var(--line); }
+  .gate[aria-current="page"] .dial{ border-color:var(--ember-soft); box-shadow:0 0 0 1px rgba(224,123,57,.25), 0 0 18px rgba(224,123,57,.12) inset; transform:rotate(45deg); }
+  .gate[aria-current="page"] .dial svg{ stroke:var(--ember); }
+  .gate[aria-current="page"] .dial::after{ background:var(--ember); }
+  .gate[aria-current="page"] .gate-label{ color:#fff; }
+
+  .frame-foot{ margin-top:auto; border-top:1px solid var(--line); padding-top:16px; }
+  .history-controls{ display:flex; gap:8px; }
+  .hbtn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
+    border:1px solid var(--line); border-radius:8px; padding:8px 6px; min-height:2.75rem;
+    font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:var(--bone-dim);
+    background:var(--panel); transition:color .2s, border-color .2s;
+  }
+  .hbtn svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .hbtn:hover{ color:var(--bone); border-color:var(--bone-faint); }
+  .hbtn:active{ transform:translateY(1px); }
+  .frame-note{ margin:12px 2px 0; font-size:.74rem; color:var(--bone-faint); line-height:1.5; }
+
+  /* ============================================================
+     2. THE STAGE — the only region that changes
+     ============================================================ */
+  .stage{ position:relative; z-index:5; margin-left:var(--rail-w); min-height:100vh; padding:56px clamp(22px, 5vw, 72px) 90px; }
+  .view{ display:none; max-width:880px; }
+  .view.active{ display:block; animation:viewIn .5s ease both; }
+  @keyframes viewIn{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+
+  .view-eyebrow{ font-size:.78rem; letter-spacing:.3em; text-transform:uppercase; color:var(--ember); margin:0 0 14px; }
+  .view h2{
+    font-family:"Marcellus", serif; font-weight:400; color:#fff;
+    font-size:clamp(2.1rem, 5.2vw, 3.4rem); line-height:1.08; margin:0 0 18px; letter-spacing:.01em;
+  }
+  .view .lede{ font-size:1.14rem; font-weight:300; color:var(--bone); max-width:56ch; margin:0 0 14px; }
+  .view p{ color:var(--bone-dim); max-width:62ch; }
+  .view h3{
+    font-family:"Marcellus", serif; font-weight:400; color:var(--bone);
+    font-size:1.28rem; letter-spacing:.04em; margin:44px 0 6px;
+  }
+  .rule{ height:1px; background:linear-gradient(90deg, var(--ember-soft), var(--line) 45%, transparent); border:0; margin:26px 0 0; }
+
+  /* Home — three big gates */
+  .gate-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:34px; }
+  .big-gate{
+    border:1px solid var(--line); border-radius:14px; background:linear-gradient(180deg, var(--panel), var(--ink));
+    padding:26px 20px 22px; text-align:left; display:flex; flex-direction:column; gap:0;
+    transition:border-color .25s, transform .25s var(--ease-heavy); min-height:15rem;
+  }
+  .big-gate:hover{ border-color:var(--ember-soft); transform:translateY(-3px); }
+  .big-gate .emblem{
+    width:74px; height:74px; border-radius:50%; margin-bottom:18px;
+    border:1px solid var(--line); display:grid; place-items:center;
+    background:radial-gradient(circle at 35% 28%, var(--panel-2), var(--ink) 80%);
+    transition:transform .6s var(--ease-heavy);
+  }
+  .big-gate:hover .emblem{ transform:rotate(30deg); }
+  .big-gate .emblem svg{ width:38px; height:38px; stroke:var(--ember); fill:none; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+  .big-gate .bg-title{ font-family:"Marcellus", serif; font-size:1.22rem; color:#fff; letter-spacing:.03em; }
+  .big-gate .bg-sub{ font-size:.86rem; color:var(--bone-dim); margin-top:6px; line-height:1.5; font-weight:300; }
+  .big-gate .bg-enter{ margin-top:auto; padding-top:16px; font-size:.74rem; letter-spacing:.24em; text-transform:uppercase; color:var(--ember); }
+
+  /* Topic nodes — skeleton branches each section will grow from */
+  .nodes{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px; }
+  .node{
+    border:1px solid var(--line); border-radius:12px; padding:20px;
+    background:var(--panel);
+  }
+  .node h4{ font-family:"Marcellus", serif; font-weight:400; font-size:1.05rem; color:var(--bone); margin:0 0 6px; letter-spacing:.03em; }
+  .node p{ margin:0; font-size:.92rem; color:var(--bone-dim); font-weight:300; }
+  .node .tag{ display:inline-block; margin-top:12px; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--bone-faint); border:1px solid var(--line); border-radius:999px; padding:3px 10px; }
+
+  /* Starter stack list */
+  .stack{ margin:18px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .stack li{ border-top:1px solid var(--line); padding:10px 0 2px; font-size:.94rem; color:var(--bone-dim); font-weight:300; }
+  .stack li strong{ display:block; font-family:"Marcellus", serif; font-weight:400; color:var(--bone); font-size:.98rem; letter-spacing:.03em; }
+
+  /* Magic — the five colors, as physical pips you can press */
+  .pips{ display:flex; gap:14px; flex-wrap:wrap; margin-top:22px; }
+  .pip{
+    width:62px; height:62px; border-radius:50%; border:2px solid rgba(0,0,0,.55);
+    display:grid; place-items:center; font-family:"Marcellus", serif; font-size:1.15rem;
+    box-shadow:0 4px 14px rgba(0,0,0,.6), 0 0 0 1px var(--line);
+    transition:transform .3s var(--ease-heavy), box-shadow .3s; color:#111;
+  }
+  .pip:hover{ transform:translateY(-3px) scale(1.04); }
+  .pip[aria-pressed="true"]{ box-shadow:0 0 0 2px var(--bone), 0 6px 18px rgba(0,0,0,.7); transform:translateY(-3px); }
+  .pip-w{ background:radial-gradient(circle at 35% 30%, #fdf6d8, #e8d48b); }
+  .pip-u{ background:radial-gradient(circle at 35% 30%, #9fd3f5, #2f6fb2); color:#eaf6ff; }
+  .pip-b{ background:radial-gradient(circle at 35% 30%, #6d6259, #241f1c); color:#e8ded2; }
+  .pip-r{ background:radial-gradient(circle at 35% 30%, #f6a183, #c0391f); color:#fff2ea; }
+  .pip-g{ background:radial-gradient(circle at 35% 30%, #a9d6a1, #3d7a3a); color:#f0fbef; }
+  .pip-readout{
+    margin-top:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel);
+    padding:20px 22px; min-height:6.5rem;
+  }
+  .pip-readout h4{ font-family:"Marcellus", serif; font-weight:400; margin:0 0 4px; font-size:1.1rem; color:#fff; }
+  .pip-readout p{ margin:0; font-size:.95rem; }
+
+  .colophon{ margin-top:64px; padding-top:18px; border-top:1px solid var(--line); font-size:.8rem; color:var(--bone-faint); max-width:62ch; }
+
+  /* ============================================================
+     3. THE SMOKE — transition overlay
+     Deep black, inky, slow and heavy. SVG turbulence gives the
+     wisps their torn, boiling edges; JS stirs the seed while
+     the cloud crosses the stage.
+     ============================================================ */
+  .smoke{ position:fixed; inset:0; z-index:50; pointer-events:none; visibility:hidden; }
+  .smoke .veil{ position:absolute; inset:0; background:#000; opacity:0; }
+  .smoke .wisp{
+    position:absolute; top:-25%; height:150%; width:65vw; border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.98) 30%, rgba(0,0,0,.85) 55%, rgba(0,0,0,0) 72%);
+    filter:url(#smoke-distort) blur(6px);
+    opacity:0; will-change:transform, opacity;
+  }
+  .wisp-1{ left:-30vw; }
+  .wisp-2{ left:15vw;  top:-40%; height:180%; }
+  .wisp-3{ left:55vw; }
+  .smoke.engulf .veil{ animation:veilIn 1.5s var(--ease-heavy) both; }
+  .smoke.engulf .wisp-1{ animation:sweep1 1.5s var(--ease-heavy) both; }
+  .smoke.engulf .wisp-2{ animation:sweep2 1.5s var(--ease-heavy) both; }
+  .smoke.engulf .wisp-3{ animation:sweep3 1.5s var(--ease-heavy) both; }
+  @keyframes veilIn{ 0%{opacity:0;} 38%,62%{opacity:1;} 100%{opacity:0;} }
+  @keyframes sweep1{ 0%{ transform:translateX(-45vw) rotate(-6deg) scale(1);   opacity:0; }
+                     30%{ opacity:1; } 62%{ opacity:1; }
+                     100%{ transform:translateX(120vw) rotate(7deg) scale(1.25); opacity:0; } }
+  @keyframes sweep2{ 0%{ transform:translateX(-60vw) rotate(5deg) scale(1.2);  opacity:0; }
+                     34%{ opacity:1; } 66%{ opacity:1; }
+                     100%{ transform:translateX(105vw) rotate(-6deg) scale(1.45); opacity:0; } }
+  @keyframes sweep3{ 0%{ transform:translateX(-40vw) rotate(-4deg) scale(.95); opacity:0; }
+                     28%{ opacity:1; } 58%{ opacity:1; }
+                     100%{ transform:translateX(125vw) rotate(9deg) scale(1.2); opacity:0; } }
+
+  /* ---------- responsive: the frame folds to a compact top console ---------- */
+  @media (max-width: 820px){
+    :root{ --rail-w:0px; }
+    .frame{
+      left:0; right:0; top:0; bottom:auto; width:auto;
+      flex-direction:row; flex-wrap:nowrap; align-items:center;
+      padding:10px 12px; gap:10px; border-right:0; border-bottom:1px solid var(--line);
+    }
+    .frame-sigil{ flex-direction:row; text-align:left; padding:0; border:0; align-items:center; }
+    .sigil-ring{ width:36px; height:36px; }
+    .frame-sigil h1, .frame-sigil p{ display:none; }
+    .gates{ flex-direction:row; flex-wrap:nowrap; flex:1; padding:0; gap:2px; }
+    .gate{
+      flex:1; flex-direction:column; align-items:center; gap:4px;
+      padding:6px 2px; min-height:3.6rem; text-align:center;
+    }
+    .gate .dial{ width:36px; height:36px; }
+    .gate .dial svg{ width:19px; height:19px; }
+    .gate .gate-sub{ display:none; }
+    .gate .gate-label{ font-size:.68rem; line-height:1.25; letter-spacing:.02em; }
+    .frame-foot{ margin:0; border:0; padding:0; }
+    .frame-note{ display:none; }
+    .history-controls{ flex-direction:column; gap:5px; }
+    .hbtn{ padding:7px 12px; min-height:2.3rem; }
+    .hbtn span{ display:none; }
+    .stage{ margin-left:0; padding:128px 20px 70px; }
+    .gate-grid{ grid-template-columns:1fr; }
+    .big-gate{ min-height:0; }
+    .nodes, .stack{ grid-template-columns:1fr; }
+    .smoke .wisp{ width:95vw; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .drift-a,.drift-b{ animation:none; }
+    .view.active{ animation:none; }
+    .gate .dial, .big-gate .emblem{ transition:none; }
+  }
